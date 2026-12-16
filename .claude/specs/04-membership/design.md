@@ -46,7 +46,7 @@ Index: `(status, submitted_at)`. A partial unique index allows one open applicat
 |----------|-------|
 | `register(data) -> User` | Transaction: `accounts.create_user` + profile draft + send verification. Phone normalization to `+923XXXXXXXXX`. |
 | `submit_application(user, id_card=None)` | Requires `email_verified`; upload validation (≤ 2 MB, sniffed type), image re-encoded / EXIF stripped (SEC-11) |
-| `approve(reviewer, application)` | Lock the row; status must be `submitted` (409); reviewer ≠ applicant (403); assign the member number; `user.status = active`; history; **`finance.services.create_initial_obligation(user, month)`**, added by spec 05 (until then a no-op hook guarded by `apps.is_installed`/a feature flag is **not** used: spec 04 leaves a clearly named call to a function that spec 05 implements, initially defined in finance as a stub returning None); welcome email with the WhatsApp link; audit |
+| `approve(reviewer, application)` | Lock the row; status must be `submitted` (409); reviewer ≠ applicant (403); assign the member number; `user.status = active`; history; calls `finance.services.create_initial_obligation(user, month)`: this spec adds it to `apps/finance/services.py` as a stub returning `None`; spec 05 implements it; welcome email with the WhatsApp link; audit |
 | `reject(reviewer, application, reason)` / `request_info(reviewer, application, message)` | |
 | `resubmit(user, application, changes)` | `info_requested` → `submitted` |
 | `change_status(actor, user, to_status, reason)` | Allowed transitions: active↔suspended, active→alumni, active/suspended→left. History + audit |
