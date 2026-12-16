@@ -27,3 +27,6 @@ next-env.d.ts
 Thumbs.db
 .idea/
 .vscode/
+
+# Claude Code (personal, machine-local)
+.claude/settings.local.json
