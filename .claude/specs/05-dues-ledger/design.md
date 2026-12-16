@@ -44,7 +44,7 @@ allocations.
 |-------|------|-------------|
 | id | uuid | PK |
 | member | FK User | |
-| amount_paisa | int | CHECK 10000 ≤ x ≤ 5,000,000 |
+| amount_paisa | int | CHECK 100 ≤ x ≤ 5,000,000 |
 | method | varchar | CHECK in (bank, jazzcash, easypaisa, cash) |
 | reference | varchar(64) | |
 | paid_on | date | |
