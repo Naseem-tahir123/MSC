@@ -27,8 +27,8 @@ git checkout development
 git pull --ff-only origin development 2>/dev/null || true
 ```
 - Branch name: `spec/<nn>-<name>` (exactly as in the README table).
-- If that branch already exists (resuming), `git checkout` it and `git merge --ff-only` is
-  **not** attempted; just continue from the first unchecked task.
+- If that branch already exists (resuming), check it out and continue from the first
+  unchecked task.
 - Otherwise `git checkout -b spec/<nn>-<name>`, set the spec's status to `in-progress` in the
   README, and commit: `Start spec <nn>-<name>`.
 
@@ -77,7 +77,7 @@ If you hit a contradiction, a missing decision or an impossible requirement:
    - If `gh` is not installed, print the compare URL
      `https://github.com/<owner>/<repo>/compare/development...spec/<nn>-<name>?expand=1`
      (owner/repo from `git remote get-url origin`) and the PR body text for the user to paste.
-5. Never merge the PR yourself. After the user merges it, the status becomes `done` (done on
-   `development` in a commit `Mark spec <nn> done`, when asked).
+5. Never merge the PR yourself. Once the user has merged it and asks, set the status to `done`
+   on `development` in a commit `Mark spec <nn> done`.
 6. Report to the user: tasks completed, commits made, test results, PR link, and any ⚠ items
    still open.
