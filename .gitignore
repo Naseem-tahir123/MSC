@@ -30,3 +30,6 @@ Thumbs.db
 
 # Claude Code (personal, machine-local)
 .claude/settings.local.json
+
+# Celery beat runtime state
+celerybeat-schedule*
