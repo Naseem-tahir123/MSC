@@ -63,7 +63,7 @@ npm run dev | npm run lint | npm run typecheck | npm run build
 docker compose up --build                # full stack at http://localhost:8080
 ```
 Local ports 5432/6379/8000 are taken by other services on the dev machine; compose maps
-Postgres → 5433, Redis → 6380, backend → 8001.
+Postgres → 5433, Redis → 6380, backend → 8001. Dev S3 (SeaweedFS) is on :8333.
 
 ## Testing expectations
 - Ledger, RBAC and membership logic: ≥ 80% coverage, with tests for every acceptance criterion

@@ -12,7 +12,7 @@ See [`docs/`](docs/) for the Software Requirements Specification, runbook and ar
 | Database | PostgreSQL 16 |
 | Front end | Next.js (App Router) + TypeScript + Tailwind CSS |
 | Proxy | Caddy |
-| Dev services | Mailpit (email), MinIO (S3-compatible storage) |
+| Dev services | Mailpit (email), SeaweedFS (S3-compatible storage) |
 
 ## Layout
 
@@ -34,7 +34,7 @@ docker compose up --build
 - API health: http://localhost:8080/api/health
 - Django admin: http://localhost:8080/admin
 - Mailpit: http://localhost:8025
-- MinIO console: http://localhost:9001
+- S3 endpoint: http://localhost:8333
 
 ### Without Docker
 
