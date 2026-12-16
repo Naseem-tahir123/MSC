@@ -1,0 +1,16 @@
+# Dev: plain HTTP on :8080. In production, replace with the site domain
+# and Caddy provisions TLS automatically (behind Cloudflare).
+:8080 {
+	encode gzip zstd
+
+	@backend path /api/* /admin/* /static/*
+	handle @backend {
+		reverse_proxy backend:8000 {
+			header_up X-Request-ID {http.request.uuid}
+		}
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
