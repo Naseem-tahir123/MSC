@@ -108,6 +108,10 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 
+# Login lockout (SEC-04): N consecutive failures lock the account for M minutes
+ACCOUNTS_LOCKOUT_THRESHOLD = env.int("ACCOUNTS_LOCKOUT_THRESHOLD", default=10)
+ACCOUNTS_LOCKOUT_MINUTES = env.int("ACCOUNTS_LOCKOUT_MINUTES", default=15)
+
 # Object storage: S3-compatible private bucket with signed URLs
 STORAGES = {
     "default": {"BACKEND": "storages.backends.s3.S3Storage"},

@@ -4,11 +4,17 @@ Other modules must call these functions instead of touching this module's models
 """
 
 import uuid
+from datetime import timedelta
 from typing import Any
 
+from django.conf import settings
+from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import F
+from django.http import HttpRequest
+from django.utils import timezone
 
 from .emails import frontend_url, queue_email
 from .models import TokenPurpose, User
@@ -17,6 +23,10 @@ from .tokens import consume_token, issue_token
 
 class EmailAlreadyRegistered(Exception):
     """An account with this email exists (AUTH-04)."""
+
+
+class InvalidCredentials(Exception):
+    """Wrong email/password, or the account is locked. Never says which (SEC-04)."""
 
 
 def split_full_name(full_name: str) -> tuple[str, str]:
@@ -77,3 +87,47 @@ def verify_email(token: str) -> User:
         user.email_verified = True
         user.save(update_fields=["email_verified"])
     return user
+
+
+def authenticate_with_lockout(request: HttpRequest, email: str, password: str) -> User:
+    """Check the password and apply the SEC-04 lockout.
+
+    Every failure raises ``InvalidCredentials`` so the caller shows one generic message.
+    Must run outside a rolled-back transaction, or failure counts would be lost.
+    """
+    user = get_user_by_email(email)
+    now = timezone.now()
+    if user is not None and user.locked_until and user.locked_until > now:
+        User().set_password(password)  # same hashing cost as a real attempt
+        raise InvalidCredentials
+    authenticated = authenticate(request, username=email.strip(), password=password)
+    if authenticated is None:
+        if user is not None:
+            _record_failed_login(user)
+        raise InvalidCredentials
+    assert isinstance(authenticated, User)
+    if authenticated.failed_login_count or authenticated.locked_until:
+        User.objects.filter(pk=authenticated.pk).update(failed_login_count=0, locked_until=None)
+    return authenticated
+
+
+def _record_failed_login(user: User) -> None:
+    threshold = settings.ACCOUNTS_LOCKOUT_THRESHOLD
+    minutes = settings.ACCOUNTS_LOCKOUT_MINUTES
+    with transaction.atomic():
+        User.objects.filter(pk=user.pk).update(failed_login_count=F("failed_login_count") + 1)
+        locked = User.objects.filter(pk=user.pk, failed_login_count__gte=threshold).update(
+            failed_login_count=0,
+            locked_until=timezone.now() + timedelta(minutes=minutes),
+        )
+        if locked:
+            queue_email(
+                "account_locked",
+                user.email,
+                {
+                    "name": user.first_name,
+                    "attempts": threshold,
+                    "minutes": minutes,
+                    "reset_link": frontend_url("/forgot-password"),
+                },
+            )
