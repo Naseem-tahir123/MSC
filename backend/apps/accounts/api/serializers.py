@@ -22,6 +22,11 @@ class LoginSerializer(serializers.Serializer):
     password = serializers.CharField(max_length=128, write_only=True, trim_whitespace=False)
 
 
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    token = serializers.CharField(max_length=128)
+    password = serializers.CharField(max_length=128, write_only=True, trim_whitespace=False)
+
+
 class AccountSerializer(serializers.ModelSerializer):
     class Meta:
         model = User

@@ -131,3 +131,36 @@ def _record_failed_login(user: User) -> None:
                     "reset_link": frontend_url("/forgot-password"),
                 },
             )
+
+
+def request_password_reset(email: str) -> None:
+    """Email a 1-hour reset link if the account exists. Callers always answer 202."""
+    user = get_user_by_email(email)
+    if user is None or not user.is_active:
+        return
+    token = issue_token(user, TokenPurpose.PASSWORD_RESET)
+    queue_email(
+        "password_reset",
+        user.email,
+        {"name": user.first_name, "link": frontend_url(f"/reset-password?token={token}")},
+    )
+
+
+def reset_password(token: str, password: str) -> User:
+    """Set a new password from a reset token (AUTH-02).
+
+    Raises InvalidToken / ExpiredToken, or ``ValidationError({"password": [...]})`` without
+    using up the token. Changing the password hash invalidates every existing session, and
+    the reset also clears any login lockout.
+    """
+    with transaction.atomic():
+        user = consume_token(token, TokenPurpose.PASSWORD_RESET)
+        try:
+            validate_password(password, user=user)
+        except ValidationError as exc:
+            raise ValidationError({"password": exc.messages}) from exc
+        user.set_password(password)
+        user.failed_login_count = 0
+        user.locked_until = None
+        user.save(update_fields=["password", "failed_login_count", "locked_until"])
+    return user

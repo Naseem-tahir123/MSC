@@ -21,6 +21,7 @@ from .serializers import (
     AccountSerializer,
     EmailSerializer,
     LoginSerializer,
+    PasswordResetConfirmSerializer,
     RegisterSerializer,
     TokenSerializer,
 )
@@ -140,4 +141,42 @@ class LogoutView(APIView):
     @extend_schema(request=None, responses={204: None})
     def post(self, request: Request) -> Response:
         logout(request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PasswordResetView(APIView):
+    """Email a reset link. Always 202 so it does not reveal accounts."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(request=EmailSerializer, responses={202: None})
+    def post(self, request: Request) -> Response:
+        serializer = EmailSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.request_password_reset(serializer.validated_data["email"])
+        return Response(status=status.HTTP_202_ACCEPTED)
+
+
+class PasswordResetConfirmView(APIView):
+    """Set a new password from the emailed token (AUTH-02)."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(request=PasswordResetConfirmSerializer, responses={204: None})
+    def post(self, request: Request) -> Response:
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        try:
+            services.reset_password(data["token"], data["password"])
+        except ExpiredToken as exc:
+            raise UnprocessableEntity(
+                "This reset link has expired. Request a new one.", code="token_expired"
+            ) from exc
+        except InvalidToken as exc:
+            raise UnprocessableEntity(
+                "This reset link is invalid or has already been used.", code="token_invalid"
+            ) from exc
+        except DjangoValidationError as exc:
+            raise ValidationError(exc.message_dict) from exc
         return Response(status=status.HTTP_204_NO_CONTENT)

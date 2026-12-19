@@ -18,4 +18,10 @@ urlpatterns = [
         name="auth-login",
     ),
     path("auth/logout", views.LogoutView.as_view(), name="auth-logout"),
+    path("auth/password-reset", views.PasswordResetView.as_view(), name="auth-password-reset"),
+    path(
+        "auth/password-reset/confirm",
+        views.PasswordResetConfirmView.as_view(),
+        name="auth-password-reset-confirm",
+    ),
 ]
