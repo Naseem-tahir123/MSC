@@ -21,11 +21,23 @@ class Conflict(exceptions.APIException):
 
 
 class UnprocessableEntity(exceptions.APIException):
-    """A well-formed request that cannot be processed, e.g. an expired token (422)."""
+    """A well-formed request that cannot be processed, e.g. an expired token (422).
+
+    ``extra`` adds RFC 9457 extension members to the problem body.
+    """
 
     status_code = status.HTTP_422_UNPROCESSABLE_ENTITY
     default_detail = "The request could not be processed."
     default_code = "unprocessable"
+
+    def __init__(
+        self,
+        detail: str | None = None,
+        code: str | None = None,
+        extra: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(detail, code)
+        self.extra = extra or {}
 
 
 def _problem_type(code: str) -> str:
@@ -87,6 +99,7 @@ def problem_details_handler(exc: Exception, context: dict[str, Any]) -> Response
         if body["detail"] is None:
             body["detail"] = HTTPStatus(status_code).description
 
+    body.update(getattr(exc, "extra", None) or {})
     request = context.get("request")
     body["request_id"] = getattr(request, "request_id", None)
 

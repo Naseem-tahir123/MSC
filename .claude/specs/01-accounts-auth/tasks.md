@@ -7,7 +7,7 @@
 - [x] 4. Extend `User` (citext email, status, lockout fields) + migration. Test: `test_email_unique_case_insensitive`
 - [x] 5. `EmailToken` model + token service (hash, expiry, single use, supersede). Test: `apps/accounts/tests/test_tokens.py`
 - [x] 6. `send_email` Celery task with retries + email templates (verify, reset, lockout). Test: `test_send_email_retries`
-- [ ] 7. Register + verify-email + resend endpoints (FR-MEM-02, AC-1/2, AUTH-04). Test: `apps/accounts/tests/test_register_verify.py`
+- [x] 7. Register + verify-email + resend endpoints (FR-MEM-02, AC-1/2, AUTH-04). Test: `apps/accounts/tests/test_register_verify.py`
 - [ ] 8. CSRF bootstrap, login/logout with lockout (AC-3/5/6). Test: `apps/accounts/tests/test_login.py`
 - [ ] 9. Password reset request/confirm (AUTH-02). Test: `apps/accounts/tests/test_password_reset.py`
 - [ ] 10. `GET /me` + `effective_permissions` stub (AUTH-03). Test: `test_me_requires_auth`, `test_me_shape`
