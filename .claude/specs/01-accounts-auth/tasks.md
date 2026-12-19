@@ -24,4 +24,4 @@
 - [x] 19. Account security page (2FA setup with QR, recovery codes). Check: manual
 
 ## Wrap-up
-- [ ] 20. Add `npm test` to CI; full check suite green; README status → `in-review`.
+- [x] 20. Add `npm test` to CI; full check suite green; README status → `in-review`.
