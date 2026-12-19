@@ -12,6 +12,25 @@ export const en = {
     networkError: "We could not reach the server. Check your connection and try again.",
     skipToContent: "Skip to content",
   },
+  nav: {
+    main: "Main",
+    home: "Home",
+    dues: "Dues",
+    events: "Events",
+    more: "More",
+    login: "Log in",
+    register: "Register",
+    logout: "Log out",
+    accountSecurity: "Account security",
+  },
+  footer: {
+    rights: "© {year} Mashabrum Student Community",
+  },
+  member: {
+    homeTitle: "Welcome",
+    homeComingSoon: "Your dues, events and announcements will appear here.",
+    moreTitle: "More",
+  },
   status: {
     success: "Success",
     warning: "Warning",

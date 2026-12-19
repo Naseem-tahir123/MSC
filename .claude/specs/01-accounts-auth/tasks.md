@@ -18,7 +18,7 @@
 - [x] 13. Install TanStack Query, React Hook Form, Zod, vitest; providers in root layout. Check: build
 - [x] 14. Design tokens + base UI components + i18n helper. Check: lint, typecheck, build
 - [x] 15. API client: envelope unwrap, `ApiError` with field errors, CSRF bootstrap + vitest. Check: `npm test`
-- [ ] 16. Public and member layout shells (bottom bar / sidebar, auth guard). Check: manual at 360 px
+- [x] 16. Public and member layout shells (bottom bar / sidebar, auth guard). Check: manual at 360 px
 - [ ] 17. Register + verify-email pages. Check: manual flow against Mailpit
 - [ ] 18. Login (with OTP step), logout, forgot/reset password pages. Check: manual
 - [ ] 19. Account security page (2FA setup with QR, recovery codes). Check: manual
