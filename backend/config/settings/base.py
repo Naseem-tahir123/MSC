@@ -27,6 +27,9 @@ THIRD_PARTY_APPS = [
     "rest_framework",
     "drf_spectacular",
     "storages",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
 ]
 LOCAL_APPS = [
     "apps.common",
@@ -111,6 +114,11 @@ CSRF_COOKIE_SAMESITE = "Lax"
 # Login lockout (SEC-04): N consecutive failures lock the account for M minutes
 ACCOUNTS_LOCKOUT_THRESHOLD = env.int("ACCOUNTS_LOCKOUT_THRESHOLD", default=10)
 ACCOUNTS_LOCKOUT_MINUTES = env.int("ACCOUNTS_LOCKOUT_MINUTES", default=15)
+
+# Two-factor authentication (AUTH-05)
+OTP_TOTP_ISSUER = env("OTP_TOTP_ISSUER", default="MSC")
+ACCOUNTS_OTP_PENDING_SECONDS = 300  # time allowed between password and code
+ACCOUNTS_OTP_MAX_ATTEMPTS = 5  # wrong codes before the password step must be redone
 
 # Object storage: S3-compatible private bucket with signed URLs
 STORAGES = {

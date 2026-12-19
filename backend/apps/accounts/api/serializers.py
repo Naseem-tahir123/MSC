@@ -28,6 +28,24 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     password = serializers.CharField(max_length=128, write_only=True, trim_whitespace=False)
 
 
+class OTPCodeSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=32)
+
+
+class OTPRequiredSerializer(serializers.Serializer):
+    otp_required = serializers.BooleanField()
+
+
+class OTPSetupSerializer(serializers.Serializer):
+    otpauth_url = serializers.CharField()
+    secret = serializers.CharField()
+    qr_svg = serializers.CharField(help_text="QR code as an SVG data URI")
+
+
+class RecoveryCodesSerializer(serializers.Serializer):
+    recovery_codes = serializers.ListField(child=serializers.CharField())
+
+
 class AccountSerializer(serializers.ModelSerializer):
     class Meta:
         model = User

@@ -11,7 +11,7 @@
 - [x] 8. CSRF bootstrap, login/logout with lockout (AC-3/5/6). Test: `apps/accounts/tests/test_login.py`
 - [x] 9. Password reset request/confirm (AUTH-02). Test: `apps/accounts/tests/test_password_reset.py`
 - [x] 10. `GET /me` + `effective_permissions` stub (AUTH-03). Test: `test_me_requires_auth`, `test_me_shape`
-- [ ] 11. TOTP enrolment, confirm, disable, login OTP step, recovery codes (AUTH-05, AC-8). Test: `apps/accounts/tests/test_totp.py`
+- [x] 11. TOTP enrolment, confirm, disable, login OTP step, recovery codes (AUTH-05, AC-8). Test: `apps/accounts/tests/test_totp.py`
 - [ ] 12. Register accounts URLs under `/api/v1`; check the OpenAPI schema generates without warnings. Test: `test_schema_generates`
 
 ## Frontend

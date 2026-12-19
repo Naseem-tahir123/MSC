@@ -16,6 +16,7 @@ from django.db.models import F
 from django.http import HttpRequest
 from django.utils import timezone
 
+from . import otp
 from .emails import frontend_url, queue_email
 from .models import TokenPurpose, User
 from .tokens import consume_token, issue_token
@@ -69,7 +70,12 @@ def effective_permissions(user: User) -> set[str]:
 
 def otp_enabled(user: User) -> bool:
     """Whether the user has confirmed two-factor authentication (AUTH-05)."""
-    return False
+    return otp.is_enabled(user)
+
+
+def verify_otp(user: User, code: str) -> bool:
+    """Check a TOTP code or consume a recovery code (AC-8)."""
+    return otp.verify(user, code)
 
 
 def get_user_by_email(email: str) -> User | None:
