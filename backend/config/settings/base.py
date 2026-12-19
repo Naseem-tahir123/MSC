@@ -130,6 +130,9 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="MSC <no-reply@localhost>")
 
+# Public site origin, used for links in emails (verify, reset)
+SITE_URL = env("SITE_URL", default=env("NEXT_PUBLIC_SITE_URL", default="http://localhost:8080"))
+
 # Redis / Celery
 REDIS_URL = env("REDIS_URL", default="redis://localhost:6379/0")
 CELERY_BROKER_URL = REDIS_URL

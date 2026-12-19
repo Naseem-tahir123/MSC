@@ -1,0 +1,11 @@
+Assalam-o-Alaikum {{ name|default:"there" }},
+
+Please confirm your email address to continue your MSC registration:
+
+{{ link }}
+
+This link is valid for 24 hours. If it has expired, you can request a new one from the same page.
+
+If you did not create an account, you can ignore this email.
+
+Mashabrum Student Community
