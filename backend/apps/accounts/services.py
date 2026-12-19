@@ -59,6 +59,19 @@ def get_user(user_id: uuid.UUID | str) -> User | None:
     return User.objects.filter(pk=user_id).first()
 
 
+def effective_permissions(user: User) -> set[str]:
+    """Permission codes the user holds right now (AUTH-03).
+
+    Empty until spec 03 replaces this body with a call to ``org.services``.
+    """
+    return set()
+
+
+def otp_enabled(user: User) -> bool:
+    """Whether the user has confirmed two-factor authentication (AUTH-05)."""
+    return False
+
+
 def get_user_by_email(email: str) -> User | None:
     return User.objects.filter(email=email.strip()).first()
 

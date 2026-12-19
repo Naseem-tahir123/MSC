@@ -24,4 +24,5 @@ urlpatterns = [
         views.PasswordResetConfirmView.as_view(),
         name="auth-password-reset-confirm",
     ),
+    path("me", views.MeView.as_view(), name="me"),
 ]

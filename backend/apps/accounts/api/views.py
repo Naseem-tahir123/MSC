@@ -21,6 +21,7 @@ from .serializers import (
     AccountSerializer,
     EmailSerializer,
     LoginSerializer,
+    MeSerializer,
     PasswordResetConfirmSerializer,
     RegisterSerializer,
     TokenSerializer,
@@ -119,7 +120,7 @@ class LoginView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [LoginIPThrottle, LoginAccountThrottle]
 
-    @extend_schema(request=LoginSerializer, responses={200: AccountSerializer})
+    @extend_schema(request=LoginSerializer, responses={200: MeSerializer})
     def post(self, request: Request) -> Response:
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -130,7 +131,7 @@ class LoginView(APIView):
             raise AuthenticationFailed(BAD_CREDENTIALS, code="invalid_credentials") from exc
         with transaction.atomic():
             login(request, user)  # rotates the session key
-        return Response(AccountSerializer(user).data)
+        return Response(MeSerializer(user).data)
 
 
 class LogoutView(APIView):
@@ -180,3 +181,13 @@ class PasswordResetConfirmView(APIView):
         except DjangoValidationError as exc:
             raise ValidationError(exc.message_dict) from exc
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class MeView(APIView):
+    """The current user, status and effective permission codes (AUTH-03)."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses={200: MeSerializer})
+    def get(self, request: Request) -> Response:
+        return Response(MeSerializer(request.user).data)

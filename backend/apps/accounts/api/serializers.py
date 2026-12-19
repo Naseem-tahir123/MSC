@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.accounts import services
 from apps.accounts.models import User
 
 
@@ -32,3 +33,21 @@ class AccountSerializer(serializers.ModelSerializer):
         model = User
         fields = ["id", "email", "email_verified", "status"]
         read_only_fields = fields
+
+
+class MeSerializer(serializers.ModelSerializer):
+    """The signed-in user as the SPA sees it (AUTH-03)."""
+
+    otp_enabled = serializers.SerializerMethodField()
+    permissions = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ["id", "email", "status", "email_verified", "otp_enabled", "permissions"]
+        read_only_fields = fields
+
+    def get_otp_enabled(self, user: User) -> bool:
+        return services.otp_enabled(user)
+
+    def get_permissions(self, user: User) -> list[str]:
+        return sorted(services.effective_permissions(user))

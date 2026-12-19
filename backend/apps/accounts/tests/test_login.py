@@ -32,11 +32,13 @@ def _login(client, email="asma@example.com", password=PASSWORD):
     )
 
 
-def test_login_success_returns_account(api_client, make_user):
+def test_login_success_returns_me(api_client, make_user):
     make_user()
     response = _login(api_client)
     assert response.status_code == 200
-    assert response.json()["data"]["email"] == "asma@example.com"
+    data = response.json()["data"]
+    assert data["email"] == "asma@example.com"
+    assert data["permissions"] == []
     assert "sessionid" in response.cookies
 
 
