@@ -1,3 +1,4 @@
+export { Alert } from "./Alert";
 export { Button, buttonClasses, type ButtonVariant } from "./Button";
 export { Card } from "./Card";
 export { ConfirmDialog } from "./ConfirmDialog";
