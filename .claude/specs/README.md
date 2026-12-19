@@ -9,7 +9,7 @@ Implement with `/spec-dev <nn>`; write a new spec with `/spec-write`.
 
 | #  | Spec | SRS refs | Depends on | Status | Branch |
 |----|------|----------|------------|--------|--------|
-| 01 | [accounts-auth](01-accounts-auth/) | FR-MEM-02, §12.1, SEC-01–04, §13.2 | — | todo | `spec/01-accounts-auth` |
+| 01 | [accounts-auth](01-accounts-auth/) | FR-MEM-02, §12.1, SEC-01–04, §13.2 | — | in-progress | `spec/01-accounts-auth` |
 | 02 | [audit-log](02-audit-log/) | FR-ADM-02/03, SEC-16, NFR-11 | 01 | todo | `spec/02-audit-log` |
 | 03 | [org-rbac](03-org-rbac/) | §6, FR-ORG-01–06, SEC-03/05 | 01, 02 | todo | `spec/03-org-rbac` |
 | 04 | [membership](04-membership/) | FR-MEM-01, 03–10, §8.1, §14.2 | 01, 02, 03 | todo | `spec/04-membership` |
