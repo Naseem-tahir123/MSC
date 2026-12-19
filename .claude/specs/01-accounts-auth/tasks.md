@@ -15,7 +15,7 @@
 - [x] 12. Register accounts URLs under `/api/v1`; check the OpenAPI schema generates without warnings. Test: `test_schema_generates`
 
 ## Frontend
-- [ ] 13. Install TanStack Query, React Hook Form, Zod, vitest; providers in root layout. Check: build
+- [x] 13. Install TanStack Query, React Hook Form, Zod, vitest; providers in root layout. Check: build
 - [ ] 14. Design tokens + base UI components + i18n helper. Check: lint, typecheck, build
 - [ ] 15. API client: envelope unwrap, `ApiError` with field errors, CSRF bootstrap + vitest. Check: `npm test`
 - [ ] 16. Public and member layout shells (bottom bar / sidebar, auth guard). Check: manual at 360 px
