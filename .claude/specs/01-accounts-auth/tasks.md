@@ -3,7 +3,7 @@
 ## Backend
 - [x] 1. Add deps `argon2-cffi`, `django-otp`, `qrcode`; set Argon2 first in `PASSWORD_HASHERS`, session settings (14 days, rotate on login). Test: `test_password_hasher_is_argon2`
 - [x] 2. Common API plumbing: envelope renderer, RFC 9457 exception handler, `Conflict`, `RequestIDMiddleware`. Test: `apps/common/tests/test_api_plumbing.py`
-- [ ] 3. Throttle classes and settings (§12.1 limits). Test: `test_login_rate_limit_returns_429_with_retry_after`
+- [x] 3. Throttle classes and settings (§12.1 limits). Test: `test_login_rate_limit_returns_429_with_retry_after`
 - [ ] 4. Extend `User` (citext email, status, lockout fields) + migration. Test: `test_email_unique_case_insensitive`
 - [ ] 5. `EmailToken` model + token service (hash, expiry, single use, supersede). Test: `apps/accounts/tests/test_tokens.py`
 - [ ] 6. `send_email` Celery task with retries + email templates (verify, reset, lockout). Test: `test_send_email_retries`

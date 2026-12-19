@@ -137,6 +137,14 @@ CELERY_RESULT_BACKEND = REDIS_URL
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ACKS_LATE = True
 
+# Cache: shared Redis so rate-limit counters hold across processes
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
+    }
+}
+
 # Django REST Framework
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
@@ -150,6 +158,16 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PAGINATION_CLASS": "apps.common.pagination.PagePagination",
     "PAGE_SIZE": 25,
+    # SRS §12.1 rate limits; over the limit returns 429 with Retry-After
+    "DEFAULT_THROTTLE_CLASSES": ["apps.common.throttles.UserThrottle"],
+    "DEFAULT_THROTTLE_RATES": {
+        "user": "120/min",
+        "login_ip": "5/min",
+        "login_account": "20/hour",
+        "register": "3/hour",
+    },
+    # Caddy sits in front of the backend; the client IP is the last X-Forwarded-For hop
+    "NUM_PROXIES": env.int("NUM_PROXIES", default=1),
 }
 
 SPECTACULAR_SETTINGS = {
