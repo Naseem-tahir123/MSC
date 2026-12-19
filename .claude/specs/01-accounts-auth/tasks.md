@@ -21,7 +21,7 @@
 - [x] 16. Public and member layout shells (bottom bar / sidebar, auth guard). Check: manual at 360 px
 - [x] 17. Register + verify-email pages. Check: manual flow against Mailpit
 - [x] 18. Login (with OTP step), logout, forgot/reset password pages. Check: manual
-- [ ] 19. Account security page (2FA setup with QR, recovery codes). Check: manual
+- [x] 19. Account security page (2FA setup with QR, recovery codes). Check: manual
 
 ## Wrap-up
 - [ ] 20. Add `npm test` to CI; full check suite green; README status → `in-review`.

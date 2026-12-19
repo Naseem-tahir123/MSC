@@ -46,6 +46,14 @@
   color-scheme: light;
 }
 
+/* Keep focused or scrolled-to elements clear of the fixed mobile bottom bar
+   (WCAG 2.4.11 Focus Not Obscured). */
+@media (width < 64rem) {
+  html {
+    scroll-padding-bottom: 5rem;
+  }
+}
+
 body {
   background: #ffffff;
   color: var(--color-neutral-900);
