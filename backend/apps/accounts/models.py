@@ -4,6 +4,8 @@ from django.contrib.auth.models import AbstractUser, UserManager
 from django.db import models
 from django.db.backends.base.base import BaseDatabaseWrapper
 
+from apps.common.models import TimeStampedModel
+
 
 class CIEmailField(models.EmailField):
     """EmailField stored as PostgreSQL ``citext``: uniqueness and lookups ignore case."""
@@ -70,3 +72,31 @@ class User(AbstractUser):
 
     def __str__(self) -> str:
         return self.email
+
+
+class TokenPurpose(models.TextChoices):
+    VERIFY_EMAIL = "verify_email", "Verify email"
+    PASSWORD_RESET = "password_reset", "Password reset"
+
+
+class EmailToken(TimeStampedModel):
+    """One-time emailed token. Only the SHA-256 of the token is stored, never the token."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="email_tokens")
+    purpose = models.CharField(max_length=32, choices=TokenPurpose.choices)
+    token_hash = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(purpose__in=TokenPurpose.values),
+                name="accounts_emailtoken_purpose_valid",
+            ),
+        ]
+        indexes = [models.Index(fields=["user", "purpose"])]
+
+    def __str__(self) -> str:
+        return f"{self.purpose} token for {self.user_id}"

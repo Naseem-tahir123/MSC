@@ -5,7 +5,7 @@
 - [x] 2. Common API plumbing: envelope renderer, RFC 9457 exception handler, `Conflict`, `RequestIDMiddleware`. Test: `apps/common/tests/test_api_plumbing.py`
 - [x] 3. Throttle classes and settings (§12.1 limits). Test: `test_login_rate_limit_returns_429_with_retry_after`
 - [x] 4. Extend `User` (citext email, status, lockout fields) + migration. Test: `test_email_unique_case_insensitive`
-- [ ] 5. `EmailToken` model + token service (hash, expiry, single use, supersede). Test: `apps/accounts/tests/test_tokens.py`
+- [x] 5. `EmailToken` model + token service (hash, expiry, single use, supersede). Test: `apps/accounts/tests/test_tokens.py`
 - [ ] 6. `send_email` Celery task with retries + email templates (verify, reset, lockout). Test: `test_send_email_retries`
 - [ ] 7. Register + verify-email + resend endpoints (FR-MEM-02, AC-1/2, AUTH-04). Test: `apps/accounts/tests/test_register_verify.py`
 - [ ] 8. CSRF bootstrap, login/logout with lockout (AC-3/5/6). Test: `apps/accounts/tests/test_login.py`
