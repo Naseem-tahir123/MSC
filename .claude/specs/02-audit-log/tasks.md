@@ -10,4 +10,4 @@
 - [x] 7. JSON log formatter + request-ID filter; Sentry release tag. Test: `test_log_line_is_json_with_request_id` (AC-4)
 
 ## Wrap-up
-- [ ] 8. Full check suite green; README status → `in-review`.
+- [x] 8. Full check suite green; README status → `in-review`.
