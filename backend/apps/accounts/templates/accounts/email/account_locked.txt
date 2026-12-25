@@ -1,0 +1,11 @@
+Assalam-o-Alaikum {{ name|default:"there" }},
+
+There were {{ attempts }} failed sign-in attempts on your MSC account, so we have locked it for {{ minutes }} minutes.
+
+If this was you, wait and try again, or reset your password:
+
+{{ reset_link }}
+
+If it was not you, we recommend resetting your password and turning on two-factor authentication.
+
+Mashabrum Student Community

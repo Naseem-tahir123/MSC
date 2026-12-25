@@ -27,6 +27,9 @@ THIRD_PARTY_APPS = [
     "rest_framework",
     "drf_spectacular",
     "storages",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
 ]
 LOCAL_APPS = [
     "apps.common",
@@ -42,6 +45,7 @@ LOCAL_APPS = [
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
+    "apps.common.middleware.RequestIDMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -76,6 +80,12 @@ DATABASES["default"]["ATOMIC_REQUESTS"] = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
 
+# SEC-01: Argon2id first; older hashes are upgraded on next login.
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+]
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {
@@ -94,10 +104,21 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# Sessions: HttpOnly, SameSite=Lax cookies (SRS §10.3)
+# Sessions: HttpOnly, SameSite=Lax cookies, 14-day expiry (SRS §10.3, SEC-02).
+# The session key is rotated on login by django.contrib.auth.login().
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
+
+# Login lockout (SEC-04): N consecutive failures lock the account for M minutes
+ACCOUNTS_LOCKOUT_THRESHOLD = env.int("ACCOUNTS_LOCKOUT_THRESHOLD", default=10)
+ACCOUNTS_LOCKOUT_MINUTES = env.int("ACCOUNTS_LOCKOUT_MINUTES", default=15)
+
+# Two-factor authentication (AUTH-05)
+OTP_TOTP_ISSUER = env("OTP_TOTP_ISSUER", default="MSC")
+ACCOUNTS_OTP_PENDING_SECONDS = 300  # time allowed between password and code
+ACCOUNTS_OTP_MAX_ATTEMPTS = 5  # wrong codes before the password step must be redone
 
 # Object storage: S3-compatible private bucket with signed URLs
 STORAGES = {
@@ -121,6 +142,9 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="MSC <no-reply@localhost>")
 
+# Public site origin, used for links in emails (verify, reset)
+SITE_URL = env("SITE_URL", default=env("NEXT_PUBLIC_SITE_URL", default="http://localhost:8080"))
+
 # Redis / Celery
 REDIS_URL = env("REDIS_URL", default="redis://localhost:6379/0")
 CELERY_BROKER_URL = REDIS_URL
@@ -128,18 +152,37 @@ CELERY_RESULT_BACKEND = REDIS_URL
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ACKS_LATE = True
 
+# Cache: shared Redis so rate-limit counters hold across processes
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
+    }
+}
+
 # Django REST Framework
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.SessionAuthentication",
+        "apps.common.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
-    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_RENDERER_CLASSES": ["apps.common.renderers.EnvelopeJSONRenderer"],
+    "EXCEPTION_HANDLER": "apps.common.exceptions.problem_details_handler",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PAGINATION_CLASS": "apps.common.pagination.PagePagination",
     "PAGE_SIZE": 25,
+    # SRS §12.1 rate limits; over the limit returns 429 with Retry-After
+    "DEFAULT_THROTTLE_CLASSES": ["apps.common.throttles.UserThrottle"],
+    "DEFAULT_THROTTLE_RATES": {
+        "user": "120/min",
+        "login_ip": "5/min",
+        "login_account": "20/hour",
+        "register": "3/hour",
+    },
+    # Caddy sits in front of the backend; the client IP is the last X-Forwarded-For hop
+    "NUM_PROXIES": env.int("NUM_PROXIES", default=1),
 }
 
 SPECTACULAR_SETTINGS = {
@@ -147,6 +190,11 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "OAS_VERSION": "3.1.0",
+    "SCHEMA_PATH_PREFIX": "/api/v1",
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "apps.common.schema.wrap_in_envelope",
+    ],
 }
 
 LOGGING = {
