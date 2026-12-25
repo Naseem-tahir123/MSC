@@ -59,3 +59,6 @@ django_settings_module = "config.settings.dev"
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py"]
 addopts = "-ra"
+markers = [
+    "db_privileges: creates a restricted PostgreSQL role and checks table grants",
+]
