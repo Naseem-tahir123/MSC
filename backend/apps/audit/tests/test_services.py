@@ -7,7 +7,7 @@ from django.db import transaction
 from django.test import RequestFactory
 
 from apps.audit.models import AuditLog
-from apps.audit.services import REDACTED, record, snapshot
+from apps.audit.services import REDACTED, record, record_denial, snapshot
 from apps.common.context import (
     RequestContext,
     reset_current_request_context,
@@ -230,6 +230,43 @@ def test_redaction_removes_sensitive_values_recursively(make_user):
         "item-token",
     ):
         assert leaked not in serialized
+
+
+def test_record_denial_writes_row(make_user):
+    user = make_user()
+    request = RequestFactory().post(
+        "/api/v1/ledger/payments?draft=1", HTTP_X_FORWARDED_FOR="203.0.113.8"
+    )
+    request.request_id = "caddy-denial-1"  # type: ignore[attr-defined]
+    request.user = user
+
+    row = record_denial(request, "dues.record")
+
+    stored = AuditLog.objects.get()
+    assert stored.pk == row.pk
+    assert stored.actor == user
+    assert stored.action == "auth.permission_denied"
+    assert stored.entity_type == "permission"
+    assert stored.entity_id == "dues.record"
+    assert stored.after_state == {
+        "permission_code": "dues.record",
+        "method": "POST",
+        "path": "/api/v1/ledger/payments",
+    }
+    assert stored.before_state is None
+    assert stored.ip == "203.0.113.8"
+    assert stored.request_id == "caddy-denial-1"
+
+
+def test_record_denial_allows_anonymous_request():
+    request = RequestFactory().get("/api/v1/reports/monthly")
+    request.request_id = "caddy-denial-2"  # type: ignore[attr-defined]
+
+    row = record_denial(request, "finance.report.view")
+
+    assert row.actor is None
+    assert row.entity_id == "finance.report.view"
+    assert row.request_id == "caddy-denial-2"
 
 
 def test_record_json_safe_values_in_states():

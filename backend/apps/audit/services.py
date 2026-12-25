@@ -157,3 +157,21 @@ def record(
         request_id=context.request_id if context else None,
         flagged=flagged,
     )
+
+
+def record_denial(request: HttpRequest, permission_code: str) -> AuditLog:
+    """Audit a denied permission check (SEC-16).
+
+    Called by the spec 03 permission class for finance, dues and expenses denials.
+    The actor is the signed-in user when there is one, otherwise null.
+    """
+    return record(
+        action="auth.permission_denied",
+        entity=("permission", permission_code),
+        after={
+            "permission_code": permission_code,
+            "method": request.method,
+            "path": request.path,
+        },
+        request=request,
+    )
