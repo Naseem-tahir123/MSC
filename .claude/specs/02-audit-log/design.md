@@ -12,7 +12,7 @@
 | before_state | jsonb | null |
 | after_state | jsonb | null |
 | ip | inet | null |
-| request_id | varchar(32) | null |
+| request_id | varchar(128) | null |
 | flagged | bool | default false (e.g. Super Admin appointment, FR-ORG-06) |
 | at | timestamptz | default now, indexed |
 
@@ -31,7 +31,7 @@ same mechanism for the ledger.
 |----------|---------|
 | `record(*, actor, action, entity, before=None, after=None, request=None, flagged=False)` | Write one row. `entity` is a model instance or a `(type, id)` tuple. Redacts sensitive keys. |
 | `snapshot(instance, fields=None) -> dict` | JSON-safe dict of model fields, used for before/after |
-| `record_denial(request, permission_code)` | SEC-16 permission denials (called by the spec 03 permission class for `finance.*`/`dues.*`/`expenses.*`) |
+| `record_denial(request, permission_code)` | SEC-16 permission denials (called by the spec 03 permission class for `finance.*`/`dues.*`/`expenses.*`). Writes `action="auth.permission_denied"`, entity `("permission", permission_code)`, after-state `{permission_code, method, path}`, actor = signed-in user or null. |
 
 `request` gives the actor, IP (`X-Forwarded-For` first hop from Caddy, then `REMOTE_ADDR`)
 and the request ID. A thread-local/contextvar set by middleware lets services called deep in the
