@@ -14,4 +14,8 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
 if dsn := env("SENTRY_DSN", default=""):
-    sentry_sdk.init(dsn=dsn, traces_sample_rate=0.0)
+    sentry_sdk.init(
+        dsn=dsn,
+        traces_sample_rate=0.0,
+        release=env("GIT_SHA", default="") or None,
+    )
