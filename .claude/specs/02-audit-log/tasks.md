@@ -1,7 +1,7 @@
 # 02 Audit Log: Tasks
 
 ## Backend
-- [ ] 1. `AuditLog` model + indexes + migration. Test: `apps/audit/tests/test_model.py`
+- [x] 1. `AuditLog` model + indexes + migration. Test: `apps/audit/tests/test_model.py`
 - [ ] 2. Request context: contextvar for the current request (actor, IP, request ID), set in middleware. Test: `test_request_context_ip_from_forwarded_for`
 - [ ] 3. `audit.services.record` / `snapshot` / redaction. Test: `apps/audit/tests/test_services.py` (AC-1, AC-5)
 - [ ] 4. `record_denial` helper. Test: `test_record_denial_writes_row`
